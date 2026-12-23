@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Suncrest GP — Pseudo-3D Kart Racer</title>
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+<div id="game-root" class="game-root">
+<canvas id="game-canvas" aria-label="Suncrest GP kart racing game canvas"></canvas>
+<div id="hud" class="hud hidden">
+<div class="hud-top">
+<div class="hud-top-left">
+<div class="hud-pill hud-pos" id="hud-pos">
+<span class="pos-num" id="pos-num">1</span><span class="pos-ord" id="pos-ord">ST</span>
+<span class="pos-total">/8</span>
+</div>
+<div class="hud-pill hud-lap">
+<span class="hud-label">LAP</span>
+<span class="hud-val" id="lap-val">1<small>/3</small></span>
+</div>
+</div>
+<div class="hud-top-center">
+<div class="hud-item-slot" id="hud-item-slot" title="Item (Space)">
+<div class="item-icon" id="item-icon"></div>
+<div class="item-key">SPACE</div>
+</div>
+<div class="hud-banner hidden" id="hud-banner"></div>
+</div>
+<div class="hud-top-right">
+<div class="hud-pill hud-time">
+<div class="time-row"><span class="hud-label">TIME</span><span class="hud-val mono" id="race-time">00:00.00</span></div>
+<div class="time-row best"><span class="hud-label">BEST</span><span class="hud-val mono" id="best-lap">--:--.--</span></div>
+</div>
+<div class="hud-actions">
+<button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute (M)">SFX</button>
+<button id="btn-pause" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">II</button>
+</div>
+</div>
+</div>
+<div class="hud-bottom">
+<div class="hud-minimap-wrap">
+<div class="track-tag">SUNCREST CIRCUIT</div>
+<canvas id="minimap-canvas" width="144" height="104" aria-label="Track minimap"></canvas>
+</div>
+<div class="hud-bottom-right">
+<div class="drift-meter hidden" id="drift-meter">
+<div class="drift-label" id="drift-label">DRIFT</div>
+<div class="drift-bar"><div class="drift-fill" id="drift-fill"></div></div>
+</div>
+<div class="hud-speed" id="hud-speed">
+<div class="speed-gauge"><div class="speed-fill" id="speed-fill"></div></div>
+<div class="speed-readout">
+<span class="speed-num" id="speed-num">0</span>
+<span class="speed-unit">KM/H</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="countdown-overlay" class="countdown-overlay hidden">
+<div id="countdown-text" class="countdown-text">3</div>
+</div>
+<div id="title-overlay" class="title-overlay hidden">
+<div class="title-badge">
+<div class="title-kicker">COASTAL GRAND PRIX</div>
+<h1 class="title-logo">SUNCREST <span>GP</span></h1>
+</div>
+<div class="title-cta-bar">
+<button id="btn-start" class="btn-primary" type="button">RACE NOW</button>
+<div class="controls-strip">
+<span><b>WASD / ARROWS</b> Drive</span>
+<span><b>SHIFT</b> Drift</span>
+<span><b>SPACE</b> Item</span>
+<span><b>P</b> Pause</span>
+<span><b>M</b> Sound</span>
+</div>
+</div>
+</div>
+<div id="cover-emblem" class="cover-emblem hidden">
+<div class="title-kicker">COASTAL GRAND PRIX</div>
+<div class="title-logo compact">SUNCREST <span>GP</span></div>
+</div>
+<div id="pause-overlay" class="modal-overlay hidden">
+<div class="modal-card">
+<div class="modal-kicker">RACE PAUSED</div>
+<h2 class="modal-title">SUNCREST CIRCUIT</h2>
+<div class="pause-controls">
+<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Drive &amp; Steer</div>
+<div><kbd>SHIFT</kbd> / <kbd>Z</kbd> Hold while turning to Drift &amp; Charge Boost</div>
+<div><kbd>SPACE</kbd> / <kbd>E</kbd> Use Item</div>
+<div><kbd>R</kbd> Restart &nbsp;·&nbsp; <kbd>M</kbd> Mute &nbsp;·&nbsp; <kbd>P</kbd>/<kbd>ESC</kbd> Resume</div>
+</div>
+<div class="modal-buttons">
+<button id="btn-resume" class="btn-primary" type="button">RESUME</button>
+<button id="btn-restart-pause" class="btn-secondary" type="button">RESTART</button>
+</div>
+</div>
+</div>
+<div id="finish-overlay" class="modal-overlay hidden">
+<div class="modal-card finish-card">
+<div class="finish-header">
+<div>
+<div class="modal-kicker">SUNCREST CIRCUIT · 3 LAPS</div>
+<h2 class="finish-headline" id="finish-headline">1ST PLACE!</h2>
+</div>
+<div class="finish-stats">
+<div class="fstat"><span>TOTAL</span><strong id="finish-total-time">00:00.00</strong></div>
+<div class="fstat"><span>BEST LAP</span><strong id="finish-best-lap">00:00.00</strong></div>
+</div>
+</div>
+<table class="standings-table">
+<thead>
+<tr><th>POS</th><th>RACER</th><th>TIME</th><th>GAP</th></tr>
+</thead>
+<tbody id="standings-body"></tbody>
+</table>
+<div class="modal-buttons">
+<button id="btn-restart-finish" class="btn-primary" type="button">RACE AGAIN</button>
+</div>
+</div>
+</div>
+<div id="touch-controls" class="touch-controls hidden">
+<div class="touch-left">
+<button class="touch-btn" data-touch="left" type="button" aria-label="Steer left">◀</button>
+<button class="touch-btn" data-touch="right" type="button" aria-label="Steer right">▶</button>
+</div>
+<div class="touch-right">
+<button class="touch-btn touch-item" data-touch="item" type="button" aria-label="Use item">ITEM</button>
+<button class="touch-btn touch-drift" data-touch="drift" type="button" aria-label="Drift">DRIFT</button>
+<button class="touch-btn touch-gas" data-touch="gas" type="button" aria-label="Accelerate">GAS</button>
+</div>
+</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
